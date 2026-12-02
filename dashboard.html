@@ -1,0 +1,572 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grand Stay Hotel | Dashboard</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f5f0e7;
+    color: #10243d;
+}
+
+.layout {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* SIDEBAR */
+.sidebar {
+    width: 255px;
+    min-width: 255px;
+    background: linear-gradient(180deg, #07182d, #142c48);
+    color: white;
+    padding: 25px 15px;
+    display: flex;
+    flex-direction: column;
+}
+
+.brand {
+    text-align: center;
+    padding: 15px 5px 30px;
+    border-bottom: 1px solid rgba(215,185,125,.35);
+    margin-bottom: 20px;
+}
+
+.brand-logo {
+    width: 76px;
+    height: 76px;
+    border: 2px solid #d5b477;
+    border-radius: 50%;
+    color: #e3c58b;
+    font-family: Georgia, serif;
+    font-size: 32px;
+    display: grid;
+    place-items: center;
+    margin: 0 auto 12px;
+}
+
+.brand h2 {
+    font-family: Georgia, serif;
+    color: #e3c58b;
+    font-size: 18px;
+    letter-spacing: 1px;
+}
+
+.brand small {
+    color: #d5b477;
+    display: block;
+    font-size: 9px;
+    letter-spacing: 3px;
+    margin-top: 7px;
+}
+
+.sidebar-label {
+    color: #b5a17d;
+    font-size: 10px;
+    letter-spacing: 2px;
+    margin: 20px 12px 10px;
+}
+
+.sidebar a {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    color: #e9edf3;
+    text-decoration: none;
+    padding: 13px 12px;
+    margin: 3px 0;
+    border-radius: 7px;
+    font-size: 13px;
+    transition: .3s;
+}
+
+.sidebar a:hover,
+.sidebar a.active {
+    background: linear-gradient(100deg, #f0d49b, #c69b50);
+    color: #10243d;
+}
+
+.sidebar a span {
+    font-size: 19px;
+    width: 23px;
+    text-align: center;
+}
+
+.sidebar-bottom {
+    margin-top: auto;
+    text-align: center;
+    padding-top: 30px;
+    color: #d5b477;
+    font-family: Georgia, serif;
+    font-style: italic;
+    font-size: 13px;
+}
+
+/* MAIN CONTENT */
+.main {
+    flex: 1;
+    min-width: 0;
+    padding: 25px;
+}
+
+/* WELCOME BANNER */
+.hero-banner {
+    min-height: 220px;
+    border-radius: 13px;
+    overflow: hidden;
+    background:
+        linear-gradient(90deg,
+        rgba(5,18,35,.96),
+        rgba(5,18,35,.75),
+        rgba(5,18,35,.2)),
+        url('/static/images/hotel-exterior.png');
+    background-size: cover;
+    background-position: center;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 35px 40px;
+    color: white;
+    margin-bottom: 28px;
+    box-shadow: 0 8px 25px rgba(16,36,61,.12);
+}
+
+.hero-banner h1 {
+    font-family: Georgia, serif;
+    font-size: clamp(27px, 3vw, 39px);
+    color: #f0d9aa;
+    margin-bottom: 12px;
+}
+
+.hero-banner p {
+    color: #e8e8e8;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.hero-banner .subheading {
+    color: #e0c48b;
+    font-family: Georgia, serif;
+    font-style: italic;
+    font-size: 18px;
+    margin-bottom: 12px;
+}
+
+.admin {
+    background: rgba(7,24,45,.9);
+    border: 1px solid #d5b477;
+    padding: 12px 19px;
+    border-radius: 25px;
+    color: white;
+    font-size: 13px;
+}
+
+/* STATISTICS */
+.stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 17px;
+    margin-bottom: 28px;
+}
+
+.stat-card {
+    background: #fffdf9;
+    border: 1px solid #e8ddc8;
+    border-radius: 10px;
+    padding: 22px;
+    box-shadow: 0 4px 12px rgba(30,40,50,.06);
+    position: relative;
+    overflow: hidden;
+}
+
+.stat-card::after {
+    content: "";
+    position: absolute;
+    right: -20px;
+    top: -20px;
+    width: 75px;
+    height: 75px;
+    border-radius: 50%;
+    background: rgba(211,180,119,.12);
+}
+
+.stat-icon {
+    width: 43px;
+    height: 43px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: #102a48;
+    color: #e5c78e;
+    font-size: 21px;
+    margin-bottom: 16px;
+}
+
+.stat-card h3 {
+    color: #7d8490;
+    font-size: 12px;
+    font-weight: normal;
+    margin-bottom: 9px;
+}
+
+.stat-card strong {
+    color: #102a48;
+    font-family: Georgia, serif;
+    font-size: 31px;
+}
+
+/* SECTION HEADINGS */
+.section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 30px 0 17px;
+}
+
+.section-heading h2 {
+    font-family: Georgia, serif;
+    font-size: 23px;
+    color: #102a48;
+}
+
+.section-heading span {
+    color: #a18147;
+    font-size: 12px;
+}
+
+/* MANAGEMENT MODULES */
+.modules {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 17px;
+}
+
+.module {
+    background: #fffdf9;
+    border: 1px solid #e7dcc8;
+    border-radius: 9px;
+    padding: 22px;
+    text-decoration: none;
+    color: #10243d;
+    transition: .3s;
+    box-shadow: 0 4px 12px rgba(30,40,50,.04);
+}
+
+.module:hover {
+    transform: translateY(-4px);
+    border-color: #c9a667;
+    box-shadow: 0 8px 18px rgba(30,40,50,.10);
+}
+
+.module-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: #102a48;
+    color: #e5c78e;
+    display: grid;
+    place-items: center;
+    font-size: 23px;
+    margin-bottom: 16px;
+}
+
+.module h3 {
+    font-family: Georgia, serif;
+    font-size: 17px;
+    margin-bottom: 9px;
+}
+
+.module p {
+    color: #7d8490;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.module .open-link {
+    display: block;
+    margin-top: 14px;
+    color: #a18147;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+/* QUICK ACTIONS */
+.quick-actions {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 13px;
+    margin-top: 18px;
+}
+
+.quick-actions a {
+    background: linear-gradient(120deg, #f2d7a4, #cda35d);
+    color: #10243d;
+    text-align: center;
+    text-decoration: none;
+    padding: 17px 10px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: bold;
+    transition: .3s;
+}
+
+.quick-actions a:hover {
+    background: #e7c58a;
+    transform: translateY(-2px);
+}
+
+.quick-actions span {
+    display: block;
+    font-size: 23px;
+    margin-bottom: 8px;
+}
+
+footer {
+    text-align: center;
+    color: #8a8173;
+    font-size: 11px;
+    padding: 35px 10px 12px;
+}
+
+/* RESPONSIVE */
+@media(max-width: 1100px) {
+    .stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .modules {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media(max-width: 700px) {
+    .layout {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .sidebar-bottom {
+        display: none;
+    }
+
+    .main {
+        padding: 15px;
+    }
+
+    .hero-banner {
+        padding: 25px;
+        min-height: 200px;
+    }
+
+    .modules {
+        grid-template-columns: 1fr;
+    }
+
+    .quick-actions {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media(max-width: 430px) {
+    .stats {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="layout">
+
+<aside class="sidebar">
+
+    <div class="brand">
+        <div class="brand-logo">GS</div>
+        <h2>GRAND STAY HOTEL</h2>
+        <small>EXPERIENCE ELEGANCE</small>
+    </div>
+
+    <div class="sidebar-label">MAIN MENU</div>
+    <a href="/" ><span>⌂</span> Hotel Home</a>
+    <a href="/dashboard" class="active"><span>▦</span> Dashboard</a>
+
+    <div class="sidebar-label">HOTEL OPERATIONS</div>
+    <a href="/guests"><span>♙</span> Guests</a>
+    <a href="/rooms"><span>▣</span> Rooms</a>
+    <a href="/reservations"><span>▤</span> Reservations</a>
+    <a href="/guest-stays"><span>⇄</span> Guest Stays</a>
+
+    <div class="sidebar-label">FINANCIAL MANAGEMENT</div>
+    <a href="/invoices"><span>▧</span> Invoices</a>
+    <a href="/payments"><span>＄</span> Payments</a>
+
+    <div class="sidebar-label">HOTEL SERVICES</div>
+    <a href="/housekeeping"><span>✧</span> Housekeeping</a>
+    <a href="/maintenance"><span>⚙</span> Maintenance</a>
+    <a href="/staff"><span>♧</span> Staff</a>
+    <a href="/departments"><span>▤</span> Departments</a>
+
+    <div class="sidebar-bottom">
+        Luxury • Comfort • Excellence
+    </div>
+
+</aside>
+
+<main class="main">
+
+    <section class="hero-banner">
+        <div>
+            <h1>Welcome Back, Administrator!</h1>
+            <div class="subheading">Grand Stay Hotel Management System</div>
+            <p>Manage hotel operations, guest experiences and services<br>
+            from one elegant management platform.</p>
+        </div>
+
+        <div class="admin">♙ &nbsp; Administrator</div>
+    </section>
+
+    <section class="stats">
+
+        <div class="stat-card">
+            <div class="stat-icon">♙</div>
+            <h3>REGISTERED GUESTS</h3>
+            <strong>{{ total_guests }}</strong>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">▣</div>
+            <h3>TOTAL ROOMS</h3>
+            <strong>{{ total_rooms }}</strong>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">▤</div>
+            <h3>RESERVATIONS</h3>
+            <strong>{{ total_reservations }}</strong>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">♧</div>
+            <h3>STAFF MEMBERS</h3>
+            <strong>{{ total_staff }}</strong>
+        </div>
+
+    </section>
+
+    <div class="section-heading">
+        <h2>Hotel Management</h2>
+        <span>MANAGE YOUR HOTEL</span>
+    </div>
+
+    <section class="modules">
+
+        <a href="/rooms" class="module">
+            <div class="module-icon">▣</div>
+            <h3>Room Management</h3>
+            <p>Manage room details, categories, prices and availability.</p>
+            <span class="open-link">Open Module →</span>
+        </a>
+
+        <a href="/guests" class="module">
+            <div class="module-icon">♙</div>
+            <h3>Guest Management</h3>
+            <p>Register guests and maintain their personal information.</p>
+            <span class="open-link">Open Module →</span>
+        </a>
+
+        <a href="/reservations" class="module">
+            <div class="module-icon">▤</div>
+            <h3>Reservations</h3>
+            <p>Manage bookings, check-in dates and guest reservations.</p>
+            <span class="open-link">Open Module →</span>
+        </a>
+
+        <a href="/guest-stays" class="module">
+            <div class="module-icon">⇄</div>
+            <h3>Guest Stays</h3>
+            <p>Monitor guest arrivals, departures and accommodation.</p>
+            <span class="open-link">Open Module →</span>
+        </a>
+
+        <a href="/invoices" class="module">
+            <div class="module-icon">▧</div>
+            <h3>Invoices</h3>
+            <p>View and manage guest bills and financial records.</p>
+            <span class="open-link">Open Module →</span>
+        </a>
+
+        <a href="/payments" class="module">
+            <div class="module-icon">＄</div>
+            <h3>Payments</h3>
+            <p>Monitor guest payments and payment records.</p>
+            <span class="open-link">Open Module →</span>
+        </a>
+
+        <a href="/housekeeping" class="module">
+            <div class="module-icon">✧</div>
+            <h3>Housekeeping</h3>
+            <p>Monitor room cleaning and housekeeping activities.</p>
+            <span class="open-link">Open Module →</span>
+        </a>
+
+        <a href="/maintenance" class="module">
+            <div class="module-icon">⚙</div>
+            <h3>Maintenance</h3>
+            <p>Record room issues and monitor repair activities.</p>
+            <span class="open-link">Open Module →</span>
+        </a>
+
+        <a href="/staff" class="module">
+            <div class="module-icon">♧</div>
+            <h3>Staff Management</h3>
+            <p>View hotel employees and staff information.</p>
+            <span class="open-link">Open Module →</span>
+        </a>
+
+        <a href="/departments" class="module">
+            <div class="module-icon">▤</div>
+            <h3>Departments</h3>
+            <p>Manage hotel departments and their information.</p>
+            <span class="open-link">Open Module →</span>
+        </a>
+
+    </section>
+
+    <div class="section-heading">
+        <h2>Quick Actions</h2>
+        <span>SHORTCUTS</span>
+    </div>
+
+    <section class="quick-actions">
+        <a href="/rooms"><span>▣</span>Manage Rooms</a>
+        <a href="/reservations"><span>▤</span>View Reservations</a>
+        <a href="/add-guest"><span>♙</span>Register Guest</a>
+        <a href="/payments"><span>＄</span>View Payments</a>
+    </section>
+
+    <footer>
+        GRAND STAY HOTEL | MANAGEMENT SYSTEM
+        <br><br>
+        © 2026 Grand Stay Hotel. All Rights Reserved.
+    </footer>
+
+</main>
+</div>
+
+</body>
+</html>

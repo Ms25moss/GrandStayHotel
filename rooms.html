@@ -1,0 +1,532 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Room Management | Grand Stay Hotel</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', Arial, sans-serif;
+}
+
+body {
+    background: #f5f3ee;
+    color: #17283e;
+}
+
+.sidebar {
+    width: 250px;
+    height: 100vh;
+    position: fixed;
+    top: 0;
+    left: 0;
+    background: linear-gradient(180deg, #10243b, #091827);
+    padding: 25px 18px;
+    color: white;
+    overflow-y: auto;
+}
+
+.brand {
+    text-align: center;
+    padding-bottom: 25px;
+    border-bottom: 1px solid rgba(255,255,255,0.12);
+}
+
+.logo {
+    width: 55px;
+    height: 55px;
+    border: 2px solid #c5a45e;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    margin: 0 auto 12px;
+    color: #d9bd79;
+    font-size: 22px;
+    font-weight: bold;
+}
+
+.brand h2 {
+    font-size: 17px;
+    letter-spacing: 2px;
+}
+
+.brand p {
+    color: #c5a45e;
+    font-size: 10px;
+    letter-spacing: 3px;
+    margin-top: 5px;
+}
+
+.menu-title {
+    color: #c5a45e;
+    font-size: 10px;
+    letter-spacing: 2px;
+    margin: 27px 12px 10px;
+}
+
+.sidebar a {
+    display: block;
+    color: #d5dce5;
+    text-decoration: none;
+    padding: 11px 14px;
+    margin: 4px 0;
+    border-radius: 6px;
+    font-size: 13px;
+    transition: 0.3s;
+}
+
+.sidebar a:hover,
+.sidebar a.active {
+    background: rgba(197,164,94,0.17);
+    color: #e3c77f;
+    border-left: 3px solid #c5a45e;
+}
+
+.main {
+    margin-left: 250px;
+    padding: 30px 35px;
+}
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 27px;
+    gap: 15px;
+}
+
+.topbar p {
+    color: #8993a0;
+    font-size: 11px;
+    margin-bottom: 5px;
+    letter-spacing: 1px;
+}
+
+.topbar h1 {
+    font-size: 25px;
+    color: #10243b;
+}
+
+.admin {
+    background: white;
+    padding: 11px 18px;
+    border-radius: 8px;
+    border: 1px solid #eee8dc;
+    color: #10243b;
+    font-size: 13px;
+}
+
+.welcome {
+    background:
+        linear-gradient(90deg, rgba(10,28,47,0.94), rgba(10,28,47,0.48)),
+        url('/static/images/hotel-exterior.png') center 45% / cover;
+    min-height: 175px;
+    border-radius: 12px;
+    padding: 32px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    color: white;
+    margin-bottom: 25px;
+    border-bottom: 3px solid #c5a45e;
+}
+
+.welcome small {
+    color: #dfc47e;
+    letter-spacing: 2px;
+    margin-bottom: 11px;
+}
+
+.welcome h2 {
+    font-size: 27px;
+    margin-bottom: 8px;
+}
+
+.welcome p {
+    color: #e0e4e9;
+    font-size: 13px;
+}
+
+.summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 17px;
+    margin-bottom: 30px;
+}
+
+.summary-card {
+    background: white;
+    padding: 21px;
+    border-radius: 10px;
+    border: 1px solid #eee8dc;
+    box-shadow: 0 4px 15px rgba(16,36,59,0.04);
+    border-left: 4px solid #c5a45e;
+}
+
+.summary-card p {
+    color: #7b8795;
+    font-size: 13px;
+}
+
+.summary-card h2 {
+    font-size: 30px;
+    margin-top: 8px;
+    color: #10243b;
+}
+
+.section-heading {
+    margin-bottom: 20px;
+}
+
+.section-heading h3 {
+    color: #10243b;
+    font-size: 20px;
+}
+
+.section-heading p {
+    color: #8993a0;
+    font-size: 12px;
+    margin-top: 5px;
+}
+
+.gold-line {
+    width: 45px;
+    height: 3px;
+    background: #c5a45e;
+    margin-top: 10px;
+}
+
+.room-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 20px;
+    margin-bottom: 32px;
+}
+
+.room-card {
+    background: white;
+    border-radius: 11px;
+    overflow: hidden;
+    border: 1px solid #eee8dc;
+    box-shadow: 0 5px 17px rgba(16,36,59,0.06);
+    transition: 0.3s;
+}
+
+.room-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 24px rgba(16,36,59,0.12);
+}
+
+.room-card img {
+    width: 100%;
+    height: 175px;
+    object-fit: cover;
+    display: block;
+}
+
+.room-info {
+    padding: 17px;
+}
+
+.room-info h3 {
+    color: #10243b;
+    font-size: 17px;
+    margin-bottom: 7px;
+}
+
+.room-info p {
+    color: #8993a0;
+    font-size: 12px;
+    line-height: 1.6;
+    margin-bottom: 13px;
+}
+
+.room-tag {
+    display: inline-block;
+    background: #f4efe2;
+    color: #98783a;
+    padding: 6px 11px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: bold;
+    letter-spacing: 0.5px;
+}
+
+.records {
+    background: white;
+    border-radius: 11px;
+    padding: 24px;
+    box-shadow: 0 4px 15px rgba(16,36,59,0.04);
+    border: 1px solid #eee8dc;
+}
+
+.records-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+.records-heading h3 {
+    color: #10243b;
+    font-size: 18px;
+}
+
+.records-heading p {
+    color: #8993a0;
+    font-size: 12px;
+    margin-top: 5px;
+}
+
+.back {
+    color: #a78745;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.table-container {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 650px;
+}
+
+th, td {
+    padding: 14px 12px;
+    text-align: left;
+    border-bottom: 1px solid #edf0f3;
+    font-size: 13px;
+}
+
+th {
+    background: #10243b;
+    color: #e4cb8d;
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+td {
+    color: #526174;
+}
+
+tbody tr:hover {
+    background: #faf8f3;
+}
+
+.empty {
+    text-align: center;
+    padding: 30px;
+    color: #8993a0;
+}
+
+footer {
+    text-align: center;
+    color: #929ba5;
+    font-size: 11px;
+    padding: 25px 0 10px;
+}
+
+@media(max-width: 850px) {
+    .sidebar {
+        width: 200px;
+    }
+
+    .main {
+        margin-left: 200px;
+        padding: 22px 18px;
+    }
+}
+
+@media(max-width: 600px) {
+    .sidebar {
+        position: relative;
+        width: 100%;
+        height: auto;
+    }
+
+    .main {
+        margin-left: 0;
+        padding: 20px;
+    }
+
+    .topbar {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+    <div class="brand">
+        <div class="logo">GS</div>
+        <h2>GRAND STAY</h2>
+        <p>HOTEL & RESIDENCE</p>
+    </div>
+
+    <p class="menu-title">MAIN MENU</p>
+    <a href="/">⌂ &nbsp; Hotel Home</a>
+    <a href="/dashboard">▦ &nbsp; Dashboard</a>
+
+    <p class="menu-title">HOTEL OPERATIONS</p>
+    <a href="/guests">♙ &nbsp; Guests</a>
+    <a href="/rooms" class="active">▣ &nbsp; Rooms</a>
+    <a href="/reservations">▤ &nbsp; Reservations</a>
+    <a href="/guest-stays">⌂ &nbsp; Guest Stays</a>
+    <a href="/housekeeping">✧ &nbsp; Housekeeping</a>
+    <a href="/maintenance">⚙ &nbsp; Maintenance</a>
+
+    <p class="menu-title">FINANCE & STAFF</p>
+    <a href="/invoices">▤ &nbsp; Invoices</a>
+    <a href="/payments">▣ &nbsp; Payments</a>
+    <a href="/staff">♙ &nbsp; Staff</a>
+    <a href="/departments">▦ &nbsp; Departments</a>
+</aside>
+
+<main class="main">
+
+    <div class="topbar">
+        <div>
+            <p>GRAND STAY HOTEL / HOTEL OPERATIONS</p>
+            <h1>Room Management</h1>
+        </div>
+        <div class="admin">Administrator</div>
+    </div>
+
+    <section class="welcome">
+        <small>ACCOMMODATION MANAGEMENT</small>
+        <h2>Discover Your Perfect Stay</h2>
+        <p>Explore the accommodation experience at Grand Stay Hotel.</p>
+    </section>
+
+    <section class="summary-grid">
+        <div class="summary-card">
+            <p>Total Registered Rooms</p>
+            <h2>{{ rooms|length }}</h2>
+        </div>
+        <div class="summary-card">
+            <p>Room Categories</p>
+            <h2>05</h2>
+        </div>
+    </section>
+
+    <section>
+        <div class="section-heading">
+            <h3>Explore Our Accommodation</h3>
+            <p>Thoughtfully designed spaces for every kind of stay.</p>
+            <div class="gold-line"></div>
+        </div>
+
+        <div class="room-grid">
+
+            <div class="room-card">
+                <img src="https://images.unsplash.com/photo-1611892440504-42a792e24d32?w=800" alt="Standard hotel bedroom">
+                <div class="room-info">
+                    <h3>Standard Room</h3>
+                    <p>A welcoming space designed for comfort and relaxation.</p>
+                    <span class="room-tag">STANDARD</span>
+                </div>
+            </div>
+
+            <div class="room-card">
+                <img src="https://images.unsplash.com/photo-1618773928121-c32242e63f39?w=800" alt="Deluxe hotel bedroom">
+                <div class="room-info">
+                    <h3>Deluxe Room</h3>
+                    <p>Refined interiors and extra comfort for a memorable stay.</p>
+                    <span class="room-tag">DELUXE</span>
+                </div>
+            </div>
+
+            <div class="room-card">
+                <img src="https://images.unsplash.com/photo-1590490360182-c33d57733427?w=800" alt="Executive hotel bedroom">
+                <div class="room-info">
+                    <h3>Executive Room</h3>
+                    <p>Elegant accommodation suited to business and leisure.</p>
+                    <span class="room-tag">EXECUTIVE</span>
+                </div>
+            </div>
+
+            <div class="room-card">
+                <img src="https://images.unsplash.com/photo-1616594039964-ae9021a400a0?w=800" alt="Family hotel bedroom">
+                <div class="room-info">
+                    <h3>Family Room</h3>
+                    <p>Spacious accommodation for a comfortable family stay.</p>
+                    <span class="room-tag">FAMILY</span>
+                </div>
+            </div>
+
+            <div class="room-card">
+                <img src="https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?w=800" alt="Luxury hotel suite">
+                <div class="room-info">
+                    <h3>Suite</h3>
+                    <p>Generous space and an elevated luxury experience.</p>
+                    <span class="room-tag">SUITE</span>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <section class="records">
+        <div class="records-heading">
+            <div>
+                <h3>Hotel Room Records</h3>
+                <p>Room information registered in the hotel database.</p>
+                <div class="gold-line"></div>
+            </div>
+            <a href="/dashboard" class="back">← Back to Dashboard</a>
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        {% if rooms %}
+                            {% for column in rooms[0].keys() %}
+                                <th>{{ column }}</th>
+                            {% endfor %}
+                        {% endif %}
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for room in rooms %}
+                        <tr>
+                            {% for value in room.values() %}
+                                <td>{{ value if value is not none else '-' }}</td>
+                            {% endfor %}
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="10" class="empty">
+                                No room records found.
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <footer>
+        © 2026 Grand Stay Hotel. All rights reserved.
+    </footer>
+
+</main>
+
+</body>
+</html>

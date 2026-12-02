@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Staff | Grand Stay Hotel</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            color: #172b42;
+            padding: 40px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        h1 {
+            color: #10243a;
+            font-size: 28px;
+        }
+
+        .subtitle {
+            color: #788696;
+            margin-top: 8px;
+        }
+
+        .back {
+            background: #10243a;
+            color: #d9b66f;
+            text-decoration: none;
+            padding: 12px 20px;
+            border-radius: 6px;
+        }
+
+        .summary {
+            background: white;
+            padding: 22px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            border-left: 4px solid #c9a45c;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.04);
+        }
+
+        .summary h2 {
+            color: #10243a;
+            font-size: 28px;
+            margin-top: 8px;
+        }
+
+        .table-container {
+            background: white;
+            padding: 22px;
+            border-radius: 10px;
+            overflow-x: auto;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.04);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 750px;
+        }
+
+        th {
+            background: #10243a;
+            color: #d9b66f;
+            text-align: left;
+            padding: 15px;
+            font-size: 13px;
+        }
+
+        td {
+            padding: 14px 15px;
+            border-bottom: 1px solid #edf0f3;
+            font-size: 14px;
+        }
+
+        tr:hover {
+            background: #f8f9fb;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 30px;
+            color: #788696;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <div>
+            <h1>Staff Management</h1>
+            <p class="subtitle">View hotel employees and their employment details.</p>
+        </div>
+
+        <a href="/dashboard" class="back">Back to Dashboard</a>
+    </div>
+
+    <div class="summary">
+        <p>Total Staff Records</p>
+        <h2>{{ staff_records|length }}</h2>
+    </div>
+
+    <div class="table-container">
+
+        <table>
+            <thead>
+                <tr>
+                    {% if staff_records %}
+                        {% for column in staff_records[0].keys() %}
+                            <th>{{ column }}</th>
+                        {% endfor %}
+                    {% endif %}
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for record in staff_records %}
+                    <tr>
+                        {% for value in record.values() %}
+                            <td>{{ value if value is not none else '-' }}</td>
+                        {% endfor %}
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="10" class="empty">
+                            No staff records found.
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+    </div>
+
+</div>
+
+</body>
+</html>

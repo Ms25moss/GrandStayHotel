@@ -1,0 +1,525 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Invoices | Grand Stay Hotel</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: #f5f3ee;
+            color: #243448;
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: 250px;
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            background: #10243b;
+            padding: 30px 20px;
+            overflow-y: auto;
+            color: white;
+        }
+
+        .brand {
+            font-family: 'Playfair Display', serif;
+            color: #c5a45e;
+            font-size: 25px;
+            text-align: center;
+        }
+
+        .brand-subtitle {
+            text-align: center;
+            font-size: 10px;
+            letter-spacing: 3px;
+            color: #d7dce2;
+            margin-top: 5px;
+            margin-bottom: 40px;
+        }
+
+        .nav-label {
+            color: #aab6c4;
+            font-size: 10px;
+            letter-spacing: 2px;
+            margin: 25px 12px 12px;
+        }
+
+        .sidebar a {
+            display: block;
+            text-decoration: none;
+            color: #e2e7ed;
+            padding: 12px 14px;
+            border-radius: 7px;
+            margin-bottom: 5px;
+            font-size: 13px;
+            transition: 0.2s;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: #c5a45e;
+            color: #10243b;
+        }
+
+        /* MAIN CONTENT */
+        .main {
+            margin-left: 250px;
+            padding: 30px 38px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .topbar h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 25px;
+            color: #10243b;
+        }
+
+        .topbar span {
+            color: #7b8490;
+            font-size: 12px;
+        }
+
+        /* HOTEL HERO */
+        .hero {
+            min-height: 255px;
+            border-radius: 13px;
+            padding: 45px;
+            display: flex;
+            align-items: center;
+            background:
+                linear-gradient(90deg, rgba(5, 20, 35, .85), rgba(5, 20, 35, .15)),
+                url('/static/images/hotel-exterior.png') center 45% / cover;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .hero-content {
+            max-width: 520px;
+        }
+
+        .hero small {
+            color: #c5a45e;
+            letter-spacing: 3px;
+            font-size: 10px;
+        }
+
+        .hero h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 38px;
+            margin: 12px 0;
+        }
+
+        .hero p {
+            font-size: 13px;
+            line-height: 1.8;
+            color: #e2e7ed;
+        }
+
+        /* SECTION HEADINGS */
+        .section-heading {
+            font-family: 'Playfair Display', serif;
+            font-size: 22px;
+            color: #10243b;
+            margin: 30px 0 17px;
+        }
+
+        /* PHOTOGRAPHIC CARDS */
+        .photo-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .photo-card {
+            background: white;
+            border-radius: 11px;
+            overflow: hidden;
+            box-shadow: 0 5px 18px rgba(16, 36, 59, .07);
+        }
+
+        .photo-card img {
+            width: 100%;
+            height: 205px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .photo-info {
+            padding: 17px 18px 20px;
+        }
+
+        .photo-info h3 {
+            font-family: 'Playfair Display', serif;
+            color: #10243b;
+            font-size: 17px;
+            margin-bottom: 7px;
+        }
+
+        .photo-info p {
+            color: #78818c;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        /* STATISTICS */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 17px;
+            margin: 25px 0;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 22px;
+            border-radius: 10px;
+            border-left: 4px solid #c5a45e;
+            box-shadow: 0 4px 15px rgba(16, 36, 59, .05);
+        }
+
+        .stat-card p {
+            font-size: 11px;
+            color: #818b96;
+            margin-bottom: 10px;
+        }
+
+        .stat-card h2 {
+            color: #10243b;
+            font-size: 24px;
+            font-family: 'Playfair Display', serif;
+        }
+
+        /* INVOICE TABLE */
+        .table-section {
+            background: white;
+            padding: 25px;
+            border-radius: 11px;
+            box-shadow: 0 4px 18px rgba(16, 36, 59, .05);
+            margin-top: 25px;
+        }
+
+        .table-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .table-heading h2 {
+            font-family: 'Playfair Display', serif;
+            color: #10243b;
+            font-size: 21px;
+        }
+
+        .search-form input {
+            padding: 10px 13px;
+            border: 1px solid #dce0e5;
+            border-radius: 6px;
+            outline: none;
+            font-family: inherit;
+            font-size: 12px;
+        }
+
+        .search-form button {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 6px;
+            background: #10243b;
+            color: white;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .search-form button:hover {
+            background: #c5a45e;
+            color: #10243b;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 750px;
+        }
+
+        th {
+            background: #10243b;
+            color: #e6d2a4;
+            text-align: left;
+            padding: 14px 12px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 14px 12px;
+            border-bottom: 1px solid #edf0f2;
+            font-size: 12px;
+            color: #536170;
+        }
+
+        tr:hover td {
+            background: #faf9f6;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 10px;
+            background: #f4ead2;
+            color: #85651e;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 30px;
+            color: #89929c;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 25px;
+            color: #929aa3;
+            font-size: 11px;
+        }
+
+        @media (max-width: 1050px) {
+            .photo-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 750px) {
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+            }
+
+            .main {
+                margin-left: 0;
+                padding: 20px;
+            }
+
+            .photo-grid,
+            .stats {
+                grid-template-columns: 1fr;
+            }
+
+            .hero {
+                padding: 28px;
+            }
+
+            .hero h1 {
+                font-size: 29px;
+            }
+
+            .table-heading {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+    <div class="brand">GRAND STAY</div>
+    <div class="brand-subtitle">HOTEL MANAGEMENT</div>
+
+    <div class="nav-label">MAIN MENU</div>
+    <a href="/dashboard">Dashboard</a>
+    <a href="/rooms">Rooms</a>
+    <a href="/guests">Guests</a>
+    <a href="/reservations">Reservations</a>
+    <a href="/guest-stays">Guest Stays</a>
+
+    <div class="nav-label">FINANCE</div>
+    <a href="/invoices" class="active">Invoices</a>
+    <a href="/payments">Payments</a>
+
+    <div class="nav-label">OPERATIONS</div>
+    <a href="/housekeeping">Housekeeping</a>
+    <a href="/maintenance">Maintenance</a>
+    <a href="/staff">Staff</a>
+    <a href="/departments">Departments</a>
+</aside>
+
+<main class="main">
+
+    <div class="topbar">
+        <h2>Invoice Management</h2>
+        <span>Grand Stay Hotel &nbsp; | &nbsp; Finance Department</span>
+    </div>
+
+    <section class="hero">
+        <div class="hero-content">
+            <small>GRAND STAY HOTEL • FINANCIAL SERVICES</small>
+            <h1>Every Stay, Beautifully Accounted For.</h1>
+            <p>
+                Manage guest invoices, accommodation charges and outstanding
+                balances with accuracy and professionalism.
+            </p>
+        </div>
+    </section>
+
+    <h2 class="section-heading">The Grand Stay Experience</h2>
+
+    <section class="photo-grid">
+
+        <div class="photo-card">
+            <img
+                src="https://images.unsplash.com/photo-1566073771259-6a8506099945?w=900&auto=format&fit=crop"
+                alt="Luxury hotel accommodation">
+            <div class="photo-info">
+                <h3>Luxury Accommodation</h3>
+                <p>Premium rooms and exceptional hospitality for every guest.</p>
+            </div>
+        </div>
+
+        <div class="photo-card">
+            <img
+                src="https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=900&auto=format&fit=crop"
+                alt="Customer service and payment">
+            <div class="photo-info">
+                <h3>Guest Billing Services</h3>
+                <p>Organised billing and clear accommodation charges.</p>
+            </div>
+        </div>
+
+        <div class="photo-card">
+            <img
+                src="https://images.unsplash.com/photo-1563013544-824ae1b704d3?w=900&auto=format&fit=crop"
+                alt="Digital financial transaction">
+            <div class="photo-info">
+                <h3>Payment Management</h3>
+                <p>Convenient transactions and reliable financial records.</p>
+            </div>
+        </div>
+
+    </section>
+
+    <h2 class="section-heading">Financial Overview</h2>
+
+    <section class="stats">
+
+        <div class="stat-card">
+            <p>TOTAL INVOICES</p>
+            <h2>{{ invoices|length }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>TOTAL BILLING</p>
+            <h2>
+                KSh {{ "{:,.2f}".format(invoices|sum(attribute='TotalAmount') or 0) }}
+            </h2>
+        </div>
+
+        <div class="stat-card">
+            <p>PAID INVOICES</p>
+            <h2>
+                {{ invoices|selectattr('InvoiceStatus', 'equalto', 'Paid')|list|length }}
+            </h2>
+        </div>
+
+        <div class="stat-card">
+            <p>OUTSTANDING INVOICES</p>
+            <h2>
+                {{ invoices|selectattr('InvoiceStatus', 'equalto', 'Outstanding')|list|length }}
+            </h2>
+        </div>
+
+    </section>
+
+    <section class="table-section">
+
+        <div class="table-heading">
+            <h2>Guest Invoice Records</h2>
+
+            <form class="search-form" method="GET" action="/invoices">
+                <input
+                    type="text"
+                    name="search"
+                    placeholder="Search invoice or guest..."
+                    value="{{ search }}">
+                <button type="submit">Search</button>
+            </form>
+        </div>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Invoice ID</th>
+                        <th>Guest Name</th>
+                        <th>Reservation ID</th>
+                        <th>Invoice Date</th>
+                        <th>Total Amount</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for invoice in invoices %}
+                    <tr>
+                        <td>#{{ invoice.InvoiceID }}</td>
+                        <td>{{ invoice.GuestName }}</td>
+                        <td>{{ invoice.ReservationID }}</td>
+                        <td>{{ invoice.InvoiceDate }}</td>
+                        <td>KSh {{ "{:,.2f}".format(invoice.TotalAmount or 0) }}</td>
+                        <td>
+                            <span class="status">
+                                {{ invoice.InvoiceStatus }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" class="empty">
+                            No invoice records found.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </section>
+
+    <div class="footer">
+        © 2026 Grand Stay Hotel. Excellence in Hospitality.
+    </div>
+
+</main>
+
+</body>
+</html>
