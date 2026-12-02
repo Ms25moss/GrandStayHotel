@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register Guest | Grand Stay Hotel</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            color: #172b42;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: auto;
+        }
+
+        .header {
+            margin-bottom: 25px;
+        }
+
+        h1 {
+            color: #10243a;
+            font-size: 28px;
+        }
+
+        .subtitle {
+            color: #788696;
+            margin-top: 8px;
+        }
+
+        .form-card {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 18px rgba(0,0,0,0.05);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        label {
+            font-size: 14px;
+            font-weight: bold;
+            color: #24384d;
+        }
+
+        input, select {
+            padding: 13px;
+            border: 1px solid #dce2e8;
+            border-radius: 6px;
+            font-size: 14px;
+            outline: none;
+            width: 100%;
+        }
+
+        input:focus, select:focus {
+            border-color: #c9a45c;
+            box-shadow: 0 0 0 2px rgba(201,164,92,0.12);
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 28px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            background: #10243a;
+            color: #d9b66f;
+            border: none;
+            padding: 14px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        button:hover {
+            background: #1c3856;
+        }
+
+        .cancel {
+            background: #edf0f3;
+            color: #24384d;
+            text-decoration: none;
+            padding: 14px 24px;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        .note {
+            color: #788696;
+            font-size: 12px;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 600px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .full-width {
+                grid-column: auto;
+            }
+
+            .form-card {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h1>Register New Guest</h1>
+        <p class="subtitle">
+            Enter the guest's information to create a registration record.
+        </p>
+    </div>
+
+    <div class="form-card">
+
+        <form method="POST" action="/add-guest">
+
+            <div class="form-grid">
+
+                <div class="field">
+                    <label>First Name *</label>
+                    <input type="text" name="first_name" required>
+                </div>
+
+                <div class="field">
+                    <label>Last Name *</label>
+                    <input type="text" name="last_name" required>
+                </div>
+
+                <div class="field">
+                    <label>Gender</label>
+                    <select name="gender">
+                        <option value="">Select gender</option>
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label>Phone Number *</label>
+                    <input type="tel" name="phone" required>
+                </div>
+
+                <div class="field">
+                    <label>Email Address</label>
+                    <input type="email" name="email">
+                </div>
+
+                <div class="field">
+                    <label>Nationality</label>
+                    <input type="text" name="nationality">
+                </div>
+
+                <div class="field full-width">
+                    <label>Identification Number *</label>
+                    <input type="text" name="id_number" required>
+                </div>
+
+            </div>
+
+            <div class="buttons">
+                <button type="submit">Register Guest</button>
+                <a href="/guests" class="cancel">Cancel</a>
+            </div>
+
+            <p class="note">
+                The guest ID and registration date will be generated automatically.
+            </p>
+
+        </form>
+
+    </div>
+
+</div>
+
+</body>
+</html>
