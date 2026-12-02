@@ -1,9 +1,10 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Register Guest | Grand Stay Hotel</title>
+    <title>Grand Stay Hotel | Experience Elegance</title>
 
     <style>
         * {
@@ -14,120 +15,247 @@
 
         body {
             font-family: Arial, sans-serif;
-            background: #f4f6f9;
-            color: #172b42;
-            padding: 40px 20px;
+            color: #172b43;
+            background: #f8f6f1;
         }
 
-        .container {
-            max-width: 850px;
-            margin: auto;
+        /* NAVIGATION */
+        header {
+            min-height: 100px;
+            padding: 18px 6%;
+            background: linear-gradient(120deg, #09182c, #1c3552);
+            border-bottom: 2px solid #c9aa70;
+            border-radius: 0 0 55px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 25px;
+            position: relative;
+            z-index: 2;
         }
 
-        .header {
-            margin-bottom: 25px;
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 13px;
         }
 
-        h1 {
-            color: #10243a;
-            font-size: 28px;
-        }
-
-        .subtitle {
-            color: #788696;
-            margin-top: 8px;
-        }
-
-        .form-card {
-            background: white;
-            padding: 30px;
-            border-radius: 12px;
-            box-shadow: 0 4px 18px rgba(0,0,0,0.05);
-        }
-
-        .form-grid {
+        .logo {
+            width: 57px;
+            height: 57px;
+            border: 2px solid #d8bd83;
+            border-radius: 50%;
             display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 20px;
-        }
-
-        .field {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
-
-        label {
-            font-size: 14px;
+            place-items: center;
+            color: #e5cb95;
+            font-family: Georgia, serif;
+            font-size: 24px;
             font-weight: bold;
-            color: #24384d;
         }
 
-        input, select {
-            padding: 13px;
-            border: 1px solid #dce2e8;
-            border-radius: 6px;
-            font-size: 14px;
-            outline: none;
-            width: 100%;
+        .brand-name {
+            color: #e5cb95;
+            font-family: Georgia, serif;
+            font-size: 19px;
+            letter-spacing: 2px;
+            white-space: nowrap;
         }
 
-        input:focus, select:focus {
-            border-color: #c9a45c;
-            box-shadow: 0 0 0 2px rgba(201,164,92,0.12);
+        .brand small {
+            display: block;
+            color: white;
+            font-size: 9px;
+            letter-spacing: 3px;
+            margin-top: 6px;
         }
 
-        .full-width {
-            grid-column: 1 / -1;
-        }
-
-        .buttons {
+        nav {
             display: flex;
-            gap: 12px;
-            margin-top: 28px;
-            flex-wrap: wrap;
+            align-items: center;
+            gap: 23px;
         }
 
-        button {
-            background: #10243a;
-            color: #d9b66f;
-            border: none;
-            padding: 14px 24px;
-            border-radius: 6px;
-            cursor: pointer;
-            font-size: 14px;
-        }
-
-        button:hover {
-            background: #1c3856;
-        }
-
-        .cancel {
-            background: #edf0f3;
-            color: #24384d;
+        nav a {
+            color: white;
             text-decoration: none;
-            padding: 14px 24px;
-            border-radius: 6px;
-            font-size: 14px;
+            font-size: 13px;
+            transition: 0.3s;
         }
 
-        .note {
-            color: #788696;
+        nav a:hover {
+            color: #e5cb95;
+        }
+
+        nav .book-button {
+            background: #d3b477;
+            color: #10243a;
+            padding: 13px 21px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+
+        /* HOTEL HERO */
+        .hero {
+            min-height: 590px;
+            background:
+                linear-gradient(
+                    90deg,
+                    rgba(5, 17, 31, 0.88),
+                    rgba(5, 17, 31, 0.53),
+                    rgba(5, 17, 31, 0.18)
+                ),
+                url('/static/images/hotel-exterior.png');
+
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            align-items: center;
+            padding: 65px 9%;
+            color: white;
+        }
+
+        .hero-content {
+            max-width: 620px;
+        }
+
+        .eyebrow {
+            color: #e5cb95;
+            letter-spacing: 4px;
             font-size: 12px;
-            margin-top: 20px;
+            margin-bottom: 17px;
         }
 
-        @media (max-width: 600px) {
-            .form-grid {
+        .rating {
+            color: #e5cb95;
+            letter-spacing: 6px;
+            font-size: 22px;
+            margin-bottom: 20px;
+        }
+
+        .hero h1 {
+            font-family: Georgia, serif;
+            color: #f0d9a8;
+            font-size: clamp(39px, 5vw, 65px);
+            line-height: 1.12;
+            margin-bottom: 22px;
+        }
+
+        .hero p {
+            max-width: 510px;
+            font-size: 16px;
+            line-height: 1.9;
+            color: #f1f1f1;
+            margin-bottom: 30px;
+        }
+
+        .explore-button {
+            display: inline-block;
+            padding: 16px 28px;
+            background: #d3b477;
+            color: #10243a;
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            border-radius: 3px;
+        }
+
+        .explore-button:hover {
+            background: #f0d9a8;
+        }
+
+        /* WELCOME SECTION */
+        .welcome {
+            padding: 65px 8%;
+            text-align: center;
+        }
+
+        .welcome h2 {
+            font-family: Georgia, serif;
+            font-size: 36px;
+            color: #172d49;
+            margin-bottom: 17px;
+        }
+
+        .gold-line {
+            width: 65px;
+            height: 3px;
+            background: #c9aa70;
+            margin: 0 auto 22px;
+        }
+
+        .welcome-description {
+            max-width: 750px;
+            margin: auto;
+            color: #666;
+            line-height: 1.8;
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 23px;
+            margin-top: 42px;
+        }
+
+        .feature {
+            background: white;
+            border: 1px solid #e7dfd0;
+            border-radius: 5px;
+            padding: 28px 15px;
+        }
+
+        .feature-icon {
+            font-size: 30px;
+            color: #b49355;
+        }
+
+        .feature h3 {
+            font-family: Georgia, serif;
+            color: #172d49;
+            font-size: 18px;
+            margin-top: 14px;
+        }
+
+        /* FOOTER */
+        footer {
+            background: #09182c;
+            color: white;
+            text-align: center;
+            padding: 28px;
+            font-size: 13px;
+        }
+
+        /* RESPONSIVE DESIGN */
+        @media (max-width: 900px) {
+            header {
+                flex-direction: column;
+                padding: 23px;
+            }
+
+            nav {
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 16px;
+            }
+
+            .features {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 520px) {
+            .brand-name {
+                font-size: 15px;
+            }
+
+            .hero {
+                min-height: 520px;
+                padding: 45px 7%;
+            }
+
+            .features {
                 grid-template-columns: 1fr;
-            }
-
-            .full-width {
-                grid-column: auto;
-            }
-
-            .form-card {
-                padding: 20px;
             }
         }
     </style>
@@ -135,77 +263,97 @@
 
 <body>
 
-<div class="container">
+    <header>
+        <div class="brand">
+            <div class="logo">GS</div>
 
-    <div class="header">
-        <h1>Register New Guest</h1>
-        <p class="subtitle">
-            Enter the guest's information to create a registration record.
-        </p>
-    </div>
+            <div>
+                <div class="brand-name">GRAND STAY HOTEL</div>
+                <small>EXPERIENCE ELEGANCE</small>
+            </div>
+        </div>
 
-    <div class="form-card">
+        <nav>
+            <a href="/">Home</a>
+            <a href="#welcome">About</a>
+            <a href="#welcome">Rooms</a>
+            <a href="#welcome">Services</a>
+            <a href="#contact">Contact</a>
+            <a href="/dashboard" class="book-button">Book Now</a>
+        </nav>
+    </header>
 
-        <form method="POST" action="/add-guest">
+    <main>
+        <section class="hero">
+            <div class="hero-content">
 
-            <div class="form-grid">
+                <div class="eyebrow">WELCOME TO GRAND STAY</div>
 
-                <div class="field">
-                    <label>First Name *</label>
-                    <input type="text" name="first_name" required>
+                <div class="rating" aria-label="Five decorative stars">
+                    ★★★★★
                 </div>
 
-                <div class="field">
-                    <label>Last Name *</label>
-                    <input type="text" name="last_name" required>
-                </div>
+                <h1>
+                    Experience Comfort.<br>
+                    Discover Elegance.
+                </h1>
 
-                <div class="field">
-                    <label>Gender</label>
-                    <select name="gender">
-                        <option value="">Select gender</option>
-                        <option value="Male">Male</option>
-                        <option value="Female">Female</option>
-                        <option value="Other">Other</option>
-                    </select>
-                </div>
+                <p>
+                    Welcome to Grand Stay Hotel, where exceptional
+                    hospitality meets timeless luxury. Discover a
+                    beautiful destination designed for comfort,
+                    relaxation and unforgettable experiences.
+                </p>
 
-                <div class="field">
-                    <label>Phone Number *</label>
-                    <input type="tel" name="phone" required>
-                </div>
-
-                <div class="field">
-                    <label>Email Address</label>
-                    <input type="email" name="email">
-                </div>
-
-                <div class="field">
-                    <label>Nationality</label>
-                    <input type="text" name="nationality">
-                </div>
-
-                <div class="field full-width">
-                    <label>Identification Number *</label>
-                    <input type="text" name="id_number" required>
-                </div>
+                <a href="/dashboard" class="explore-button">
+                    EXPLORE OUR HOTEL
+                </a>
 
             </div>
+        </section>
 
-            <div class="buttons">
-                <button type="submit">Register Guest</button>
-                <a href="/guests" class="cancel">Cancel</a>
-            </div>
+        <section class="welcome" id="welcome">
+            <h2>Welcome to Grand Stay</h2>
 
-            <p class="note">
-                The guest ID and registration date will be generated automatically.
+            <div class="gold-line"></div>
+
+            <p class="welcome-description">
+                Discover a place designed around your comfort.
+                From elegant accommodation to exceptional service,
+                every detail makes your stay special.
             </p>
 
-        </form>
+            <div class="features">
 
-    </div>
+                <div class="feature">
+                    <div class="feature-icon">✦</div>
+                    <h3>Luxurious Rooms</h3>
+                </div>
 
-</div>
+                <div class="feature">
+                    <div class="feature-icon">♛</div>
+                    <h3>World-Class Service</h3>
+                </div>
+
+                <div class="feature">
+                    <div class="feature-icon">✧</div>
+                    <h3>Fine Dining</h3>
+                </div>
+
+                <div class="feature">
+                    <div class="feature-icon">❖</div>
+                    <h3>Wellness & Spa</h3>
+                </div>
+
+            </div>
+        </section>
+    </main>
+
+    <footer id="contact">
+        GRAND STAY HOTEL | Experience comfort. Discover elegance.
+        <br><br>
+        © 2026 Grand Stay Hotel. All Rights Reserved.
+    </footer>
 
 </body>
 </html>
