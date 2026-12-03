@@ -1,11 +1,11 @@
 import os
-app = Flask(__name__)
 import re
 import mysql.connector
 from flask import Flask, render_template, request, redirect, url_for, flash
 from db import get_db_connection
 
 app = Flask(__name__)
+app.secret_key = os.environ.get("SECRET_KEY")
 
 @app.route("/")
 def home():
