@@ -145,6 +145,21 @@
     </div>
 
     <div class="form-card">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        {% for category, message in messages %}
+            <div style="
+                padding: 12px;
+                margin-bottom: 15px;
+                border-radius: 6px;
+                background: {% if category == 'success' %}#e6f4ea{% else %}#fde8e8{% endif %};
+                color: {% if category == 'success' %}#236b3b{% else %}#a12626{% endif %};
+            ">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+{% endwith %}
 
         <form method="POST" action="/add-guest">
 
