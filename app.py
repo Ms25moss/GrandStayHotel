@@ -79,38 +79,104 @@ def guests():
     return render_template("guests.html", guests=guests, search=search)
 
 
+
 @app.route("/add-guest", methods=["GET", "POST"])
 def add_guest():
     if request.method == "POST":
-        first_name = request.form["first_name"]
-        last_name = request.form["last_name"]
-        gender = request.form["gender"]
-        phone = request.form["phone"]
-        email = request.form["email"]
-        nationality = request.form["nationality"]
-        id_number = request.form["id_number"]
 
-        connection = get_db_connection()
-        cursor = connection.cursor()
+        first_name = request.form.get("first_name", "").strip()
+        last_name = request.form.get("last_name", "").strip()
+        gender = request.form.get("gender", "").strip() or None
+        phone = request.form.get("phone", "").strip()
+        email = request.form.get("email", "").strip() or None
+        nationality = request.form.get("nationality", "").strip() or None
+        id_number = request.form.get("id_number", "").strip()
 
-        cursor.execute("""
-            INSERT INTO Guest
-            (FirstName, LastName, Gender, Phone, Email, Nationality, IDNumber)
-            VALUES (%s, %s, %s, %s, %s, %s, %s)
-        """, (
-            first_name, last_name, gender, phone,
-            email, nationality, id_number
-        ))
+        # Check required fields
+        if not first_name or not last_name or not phone or not id_number:
+            flash("Please complete all required fields.", "error")
+            return redirect(url_for("add_guest"))
 
-        connection.commit()
-        cursor.close()
-        connection.close()
+        # Check field lengths
+        if len(first_name) > 50 or len(last_name) > 50:
+            flash("Names must not exceed 50 characters.", "error")
+            return redirect(url_for("add_guest"))
 
-        return redirect(url_for("guests"))
+        if len(phone) > 20 or len(id_number) > 50:
+            flash("Phone or identification number is too long.", "error")
+            return redirect(url_for("add_guest"))
+
+        if email and len(email) > 100:
+            flash("Email address must not exceed 100 characters.", "error")
+            return redirect(url_for("add_guest"))
+
+        if nationality and len(nationality) > 50:
+            flash("Nationality must not exceed 50 characters.", "error")
+            return redirect(url_for("add_guest"))
+
+        # Validate phone number
+        if not re.fullmatch(r"[0-9+()\-\s]+", phone):
+            flash("Please enter a valid phone number.", "error")
+            return redirect(url_for("add_guest"))
+
+        if not 7 <= len(re.sub(r"\D", "", phone)) <= 15:
+            flash("Phone number must contain between 7 and 15 digits.", "error")
+            return redirect(url_for("add_guest"))
+
+        # Validate email format
+        if email and not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email):
+            flash("Please enter a valid email address.", "error")
+            return redirect(url_for("add_guest"))
+
+        # Validate gender
+        if gender and gender not in ["Male", "Female", "Other"]:
+            flash("Please select a valid gender.", "error")
+            return redirect(url_for("add_guest"))
+
+        connection = None
+        cursor = None
+
+        try:
+            connection = get_db_connection()
+            cursor = connection.cursor()
+
+            cursor.execute("""
+                INSERT INTO Guest
+                (FirstName, LastName, Gender, Phone, Email, Nationality, IDNumber)
+                VALUES (%s, %s, %s, %s, %s, %s, %s)
+            """, (
+                first_name, last_name, gender, phone,
+                email, nationality, id_number
+            ))
+
+            connection.commit()
+            flash("Guest registered successfully.", "success")
+            return redirect(url_for("guests"))
+
+        except mysql.connector.IntegrityError:
+            if connection:
+                connection.rollback()
+
+            flash(
+                "This email address or identification number is already registered.",
+                "error"
+            )
+            return redirect(url_for("add_guest"))
+
+        except Exception:
+            if connection:
+                connection.rollback()
+
+            flash("An error occurred while registering the guest.", "error")
+            return redirect(url_for("add_guest"))
+
+        finally:
+            if cursor:
+                cursor.close()
+            if connection:
+                connection.close()
 
     return render_template("add_guest.html")
-
-
 
 @app.route("/reservations", methods=["GET", "POST"])
 def reservations():
