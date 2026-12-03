@@ -1,3 +1,5 @@
+import re
+import mysql.connector
 from flask import Flask, render_template, request, redirect, url_for, flash
 from db import get_db_connection
 
