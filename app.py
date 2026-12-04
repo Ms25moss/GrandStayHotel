@@ -181,78 +181,208 @@ def add_guest():
 
     return render_template("add_guest.html")
 
+
 @app.route("/reservations", methods=["GET", "POST"])
 def reservations():
 
-    connection = get_db_connection()
-    cursor = connection.cursor(dictionary=True)
+    connection = None
+    cursor = None
 
     if request.method == "POST":
-        guest_id = request.form["guest_id"]
-        room_id = request.form["room_id"]
-        check_in = request.form["check_in"]
-        check_out = request.form["check_out"]
-        number_of_guests = request.form["number_of_guests"]
-        special_requests = request.form["special_requests"]
+
+        guest_id = request.form.get("guest_id", "").strip()
+        room_id = request.form.get("room_id", "").strip()
+        check_in = request.form.get("check_in_date", "").strip()
+        check_out = request.form.get("check_out_date", "").strip()
+        number_of_guests = request.form.get("number_of_guests", "").strip()
+        special_requests = request.form.get("special_requests", "").strip()
+
+        # Validate required fields
+        if not all([guest_id, room_id, check_in, check_out, number_of_guests]):
+            flash("Please complete all required reservation fields.", "error")
+            return redirect(url_for("reservations", new=1))
+
+        # Validate numeric IDs and guest count
+        try:
+            guest_id = int(guest_id)
+            room_id = int(room_id)
+            number_of_guests = int(number_of_guests)
+
+            if guest_id <= 0 or room_id <= 0 or number_of_guests <= 0:
+                raise ValueError
+
+        except ValueError:
+            flash("Please provide valid guest, room and guest numbers.", "error")
+            return redirect(url_for("reservations", new=1))
+
+        # Validate dates
+        try:
+            check_in_date = date.fromisoformat(check_in)
+            check_out_date = date.fromisoformat(check_out)
+
+            if check_out_date <= check_in_date:
+                flash("Check-out date must be after check-in date.", "error")
+                return redirect(url_for("reservations", new=1))
+
+            if check_in_date < date.today():
+                flash("Check-in date cannot be in the past.", "error")
+                return redirect(url_for("reservations", new=1))
+
+        except ValueError:
+            flash("Please enter valid reservation dates.", "error")
+            return redirect(url_for("reservations", new=1))
+
+        try:
+            connection = get_db_connection()
+            connection.start_transaction()
+            cursor = connection.cursor(dictionary=True)
+
+            # Confirm guest and lock selected room
+            cursor.execute(
+                "SELECT GuestID FROM Guest WHERE GuestID = %s",
+                (guest_id,)
+            )
+            guest = cursor.fetchone()
+
+            cursor.execute("""
+                SELECT RoomID, Capacity, RoomStatus
+                FROM Room
+                WHERE RoomID = %s
+                FOR UPDATE
+            """, (room_id,))
+
+            room = cursor.fetchone()
+
+            if not guest:
+                connection.rollback()
+                flash("The selected guest does not exist.", "error")
+                return redirect(url_for("reservations", new=1))
+
+            if not room:
+                connection.rollback()
+                flash("The selected room does not exist.", "error")
+                return redirect(url_for("reservations", new=1))
+
+            if room["RoomStatus"] != "Available":
+                connection.rollback()
+                flash("The selected room is not available.", "error")
+                return redirect(url_for("reservations", new=1))
+
+            # Check room capacity
+            if number_of_guests > room["Capacity"]:
+                connection.rollback()
+                flash("Number of guests exceeds room capacity.", "error")
+                return redirect(url_for("reservations", new=1))
+
+            # Check overlapping reservations
+            cursor.execute("""
+                SELECT ReservationID
+                FROM Reservation
+                WHERE RoomID = %s
+                  AND COALESCE(ReservationStatus, '') <> 'Cancelled'
+                  AND CheckInDate < %s
+                  AND CheckOutDate > %s
+                LIMIT 1
+            """, (room_id, check_out, check_in))
+
+            conflict = cursor.fetchone()
+
+            if conflict:
+                connection.rollback()
+                flash("This room already has a reservation for those dates.", "error")
+                return redirect(url_for("reservations", new=1))
+
+            # Insert reservation
+            cursor.execute("""
+                INSERT INTO Reservation
+                (GuestID, RoomID, CheckInDate, CheckOutDate,
+                 NumberOfGuests, SpecialRequests)
+                VALUES (%s, %s, %s, %s, %s, %s)
+            """, (
+                guest_id, room_id, check_in, check_out,
+                number_of_guests, special_requests or None
+            ))
+
+            connection.commit()
+            flash("Reservation created successfully.", "success")
+            return redirect(url_for("reservations"))
+
+        except mysql.connector.Error:
+            if connection:
+                connection.rollback()
+
+            flash("A database error occurred. Please try again.", "error")
+            return redirect(url_for("reservations", new=1))
+
+        except Exception:
+            if connection:
+                connection.rollback()
+
+            flash("An unexpected error occurred while creating the reservation.", "error")
+            return redirect(url_for("reservations", new=1))
+
+        finally:
+            if cursor:
+                cursor.close()
+            if connection:
+                connection.close()
+
+    try:
+        connection = get_db_connection()
+        cursor = connection.cursor(dictionary=True)
+
+        search = request.args.get("search", "").strip()
 
         cursor.execute("""
-            INSERT INTO Reservation
-            (GuestID, RoomID, CheckInDate, CheckOutDate,
-             NumberOfGuests, SpecialRequests)
-            VALUES (%s, %s, %s, %s, %s, %s)
+            SELECT
+                Reservation.*,
+                CONCAT(Guest.FirstName, ' ', Guest.LastName) AS GuestName
+            FROM Reservation
+            JOIN Guest ON Reservation.GuestID = Guest.GuestID
+            WHERE CAST(Reservation.ReservationID AS CHAR) LIKE %s
+               OR Guest.FirstName LIKE %s
+               OR Guest.LastName LIKE %s
         """, (
-            guest_id, room_id, check_in, check_out,
-            number_of_guests, special_requests
+            f"%{search}%",
+            f"%{search}%",
+            f"%{search}%"
         ))
 
-        connection.commit()
-        cursor.close()
-        connection.close()
+        reservations = cursor.fetchall()
 
-        return redirect(url_for("reservations"))
+        cursor.execute("""
+            SELECT GuestID, FirstName, LastName
+            FROM Guest
+        """)
+        guests = cursor.fetchall()
 
-    search = request.args.get("search", "")
+        cursor.execute("""
+            SELECT RoomID, RoomNumber, RoomType, RoomStatus, Capacity
+            FROM Room
+        """)
+        rooms = cursor.fetchall()
 
-    cursor.execute("""
-        SELECT Reservation.*, Guest.FirstName, Guest.LastName
-        FROM Reservation
-        JOIN Guest ON Reservation.GuestID = Guest.GuestID
-        WHERE CAST(Reservation.ReservationID AS CHAR) LIKE %s
-           OR Guest.FirstName LIKE %s
-           OR Guest.LastName LIKE %s
-    """, (
-        f"%{search}%",
-        f"%{search}%",
-        f"%{search}%"
-    ))
+        show_form = request.args.get("new") == "1"
 
-    reservations = cursor.fetchall()
+        return render_template(
+            "reservations.html",
+            reservations=reservations,
+            guests_list=guests,
+            rooms_list=rooms,
+            show_form=show_form,
+            search=search
+        )
 
-    cursor.execute("""
-        SELECT GuestID, FirstName, LastName
-        FROM Guest
-    """)
-    guests = cursor.fetchall()
+    except mysql.connector.Error:
+        flash("Unable to load reservation records. Please try again.", "error")
+        return redirect(url_for("dashboard"))
 
-    cursor.execute("""
-        SELECT RoomID, RoomNumber, RoomType, RoomStatus
-        FROM Room
-    """)
-    rooms = cursor.fetchall()
+    finally:
+        if cursor:
+            cursor.close()
+        if connection:
+            connection.close()
 
-    cursor.close()
-    connection.close()
-
-    show_form = request.args.get("new") == "1"
-
-    return render_template(
-        "reservations.html",
-        reservations=reservations,
-        guests=guests,
-        rooms=rooms,
-        show_form=show_form,
-        search=search
-    )
 
 @app.route("/guest-stays")
 def guest_stays():
