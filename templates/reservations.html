@@ -219,7 +219,22 @@ alt="Person completing an online booking using a laptop">
 </section>
 
 <!-- CREATE RESERVATION -->
-{% if show_form %}
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        {% for category, message in messages %}
+            <div style="
+                padding: 12px;
+                margin-bottom: 15px;
+                border-radius: 6px;
+                background: {% if category == 'success' %}#e6f4ea{% else %}#fde8e8{% endif %};
+                color: {% if category == 'success' %}#236b3b{% else %}#a12626{% endif %};
+            ">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+{% endwith %}
+  {% if show_form %}
 <section class="booking-panel">
 <div class="section-heading">
 <h2 class="section-title">Create a Reservation</h2>
