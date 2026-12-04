@@ -495,20 +495,48 @@ def departments():
 
 @app.route("/cancel-reservation/<int:reservation_id>", methods=["POST"])
 def cancel_reservation(reservation_id):
-    connection = get_db_connection()
-    cursor = connection.cursor()
+    connection = None
+    cursor = None
 
-    cursor.execute("""
-        UPDATE Reservation
-        SET ReservationStatus = 'Cancelled'
-        WHERE ReservationID = %s
-    """, (reservation_id,))
+    try:
+        connection = get_db_connection()
+        cursor = connection.cursor()
 
-    connection.commit()
-    cursor.close()
-    connection.close()
+        cursor.execute("""
+            SELECT ReservationStatus
+            FROM Reservation
+            WHERE ReservationID = %s
+        """, (reservation_id,))
+
+        reservation = cursor.fetchone()
+
+        if reservation is None:
+            flash("Reservation not found.", "error")
+
+        elif reservation[0] == "Cancelled":
+            flash("This reservation is already cancelled.", "error")
+
+        else:
+            cursor.execute("""
+                UPDATE Reservation
+                SET ReservationStatus = 'Cancelled'
+                WHERE ReservationID = %s
+            """, (reservation_id,))
+
+            connection.commit()
+            flash("Reservation cancelled successfully.", "success")
+
+    except mysql.connector.Error:
+        if connection:
+            connection.rollback()
+
+        flash("Database error. Reservation could not be cancelled.", "error")
+
+    finally:
+        if cursor:
+            cursor.close()
+
+        if connection:
+            connection.close()
 
     return redirect(url_for("reservations"))
-
-if __name__ == "__main__":
-    app.run(debug=False)
