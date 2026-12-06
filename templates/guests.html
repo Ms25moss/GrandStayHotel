@@ -483,6 +483,7 @@
                             <th>Email</th>
                             <th>Nationality</th>
                             <th>ID Number</th>
+                            <th>Action</th>
                         </tr>
                     </thead>
 
@@ -497,10 +498,11 @@
                             <td>{{ guest.Email }}</td>
                             <td>{{ guest.Nationality }}</td>
                             <td>{{ guest.IDNumber }}</td>
+                            <td><a href="{{ url_for('edit_guest', guest_id=guest.GuestID) }}" class="register-btn" style="padding:8px 12px;">Edit</a></td>
                         </tr>
                         {% else %}
                         <tr>
-                            <td colspan="8" class="empty-message">
+                            <td colspan="9" class="empty-message">
                                 No guest records found.
                             </td>
                         </tr>
