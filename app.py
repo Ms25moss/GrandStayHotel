@@ -493,6 +493,40 @@ def departments():
     )
 
 
+@app.route("/confirm-reservation/<int:reservation_id>", methods=["POST"])
+def confirm_reservation(reservation_id):
+    connection = None
+    cursor = None
+    try:
+        connection = get_db_connection()
+        cursor = connection.cursor()
+        cursor.execute("SELECT ReservationStatus FROM Reservation WHERE ReservationID = %s", (reservation_id,))
+        reservation = cursor.fetchone()
+
+        if reservation is None:
+            flash("Reservation not found.", "error")
+        elif reservation[0] != "Pending":
+            flash("Only pending reservations can be confirmed.", "error")
+        else:
+            cursor.execute("""
+                UPDATE Reservation
+                SET ReservationStatus = 'Confirmed'
+                WHERE ReservationID = %s AND ReservationStatus = 'Pending'
+            """, (reservation_id,))
+            connection.commit()
+            flash("Reservation confirmed successfully.", "success")
+    except mysql.connector.Error:
+        if connection:
+            connection.rollback()
+        flash("Unable to confirm reservation. Please try again.", "error")
+    finally:
+        if cursor:
+            cursor.close()
+        if connection:
+            connection.close()
+    return redirect(url_for("reservations"))
+
+
 @app.route("/cancel-reservation/<int:reservation_id>", methods=["POST"])
 def cancel_reservation(reservation_id):
     connection = None
