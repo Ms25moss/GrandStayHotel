@@ -384,39 +384,195 @@ def reservations():
             connection.close()
 
 
-@app.route("/guest-stays")
+@app.route("/guest-stays", methods=["GET", "POST"])
 def guest_stays():
-    connection = get_db_connection()
-    cursor = connection.cursor(dictionary=True)
-
+    connection = None
+    cursor = None
     search = request.args.get("search", "").strip()
 
-    cursor.execute("""
-        SELECT
-            GuestStay.StayID AS GuestStayID,
-            CONCAT(Guest.FirstName, ' ', Guest.LastName) AS GuestName,
-            Reservation.ReservationID,
-            GuestStay.ActualCheckIn AS ActualArrival,
-            GuestStay.ActualCheckOut AS ActualDeparture,
-            GuestStay.StayStatus
-        FROM GuestStay
-        JOIN Reservation ON GuestStay.ReservationID = Reservation.ReservationID
-        JOIN Guest ON Reservation.GuestID = Guest.GuestID
-        WHERE CAST(GuestStay.StayID AS CHAR) LIKE %s
-           OR Guest.FirstName LIKE %s
-           OR Guest.LastName LIKE %s
-        ORDER BY GuestStay.StayID
-    """, (
-        f"%{search}%",
-        f"%{search}%",
-        f"%{search}%"
-    ))
-    stays = cursor.fetchall()
+    try:
+        connection = get_db_connection()
+        cursor = connection.cursor(dictionary=True)
 
-    cursor.close()
-    connection.close()
+        if request.method == "POST":
+            action = request.form.get("action", "").strip()
+            staff_id = request.form.get("staff_id", "").strip()
 
-    return render_template("guest_stays.html", stays=stays, search=search)
+            if not staff_id.isdigit() or int(staff_id) <= 0:
+                flash("Please select a valid staff member.", "error")
+                return redirect(url_for("guest_stays"))
+
+            staff_id = int(staff_id)
+
+            cursor.execute("""
+                SELECT StaffID
+                FROM Staff
+                WHERE StaffID = %s AND EmploymentStatus = 'Active'
+            """, (staff_id,))
+            staff_member = cursor.fetchone()
+
+            if not staff_member:
+                flash("The selected staff member is not active or does not exist.", "error")
+                return redirect(url_for("guest_stays"))
+
+            if action == "check_in":
+                reservation_id = request.form.get("reservation_id", "").strip()
+                if not reservation_id.isdigit() or int(reservation_id) <= 0:
+                    flash("Please select a valid reservation.", "error")
+                    return redirect(url_for("guest_stays"))
+
+                reservation_id = int(reservation_id)
+                cursor.execute("""
+                    SELECT ReservationID, CheckInDate, CheckOutDate
+                    FROM Reservation
+                    WHERE ReservationID = %s
+                      AND ReservationStatus = 'Confirmed'
+                      AND CheckInDate <= CURDATE()
+                      AND CheckOutDate >= CURDATE()
+                    FOR UPDATE
+                """, (reservation_id,))
+                reservation = cursor.fetchone()
+
+                if not reservation:
+                    flash("Only confirmed reservations within their stay dates can be checked in.", "error")
+                    return redirect(url_for("guest_stays"))
+
+                cursor.execute(
+                    "SELECT StayID FROM GuestStay WHERE ReservationID = %s",
+                    (reservation_id,)
+                )
+                existing_stay = cursor.fetchone()
+
+                if existing_stay:
+                    flash("This reservation already has a guest stay record.", "error")
+                    return redirect(url_for("guest_stays"))
+
+                cursor.execute("""
+                    INSERT INTO GuestStay
+                        (ReservationID, ActualCheckIn, CheckedInBy, StayStatus)
+                    VALUES (%s, NOW(), %s, 'Checked In')
+                """, (reservation_id, staff_id))
+                connection.commit()
+                flash("Guest checked in successfully.", "success")
+
+            elif action == "check_out":
+                stay_id = request.form.get("stay_id", "").strip()
+                if not stay_id.isdigit() or int(stay_id) <= 0:
+                    flash("Please select a valid active guest stay.", "error")
+                    return redirect(url_for("guest_stays"))
+
+                stay_id = int(stay_id)
+                cursor.execute("""
+                    SELECT StayID
+                    FROM GuestStay
+                    WHERE StayID = %s AND ActualCheckOut IS NULL
+                    FOR UPDATE
+                """, (stay_id,))
+                active_stay = cursor.fetchone()
+
+                if not active_stay:
+                    flash("This stay is already checked out or could not be found.", "error")
+                    return redirect(url_for("guest_stays"))
+
+                cursor.execute("""
+                    UPDATE GuestStay
+                    SET ActualCheckOut = NOW(),
+                        CheckedOutBy = %s,
+                        StayStatus = 'Checked Out'
+                    WHERE StayID = %s AND ActualCheckOut IS NULL
+                """, (staff_id, stay_id))
+                connection.commit()
+                flash("Guest checked out successfully.", "success")
+
+            else:
+                flash("Invalid guest stay action.", "error")
+
+            return redirect(url_for("guest_stays"))
+
+        cursor.execute("""
+            SELECT
+                GuestStay.StayID AS GuestStayID,
+                CONCAT(Guest.FirstName, ' ', Guest.LastName) AS GuestName,
+                Reservation.ReservationID,
+                GuestStay.ActualCheckIn AS ActualArrival,
+                GuestStay.ActualCheckOut AS ActualDeparture,
+                GuestStay.StayStatus,
+                CONCAT(CheckInStaff.FirstName, ' ', CheckInStaff.LastName) AS CheckedInByName,
+                CONCAT(CheckOutStaff.FirstName, ' ', CheckOutStaff.LastName) AS CheckedOutByName
+            FROM GuestStay
+            JOIN Reservation ON GuestStay.ReservationID = Reservation.ReservationID
+            JOIN Guest ON Reservation.GuestID = Guest.GuestID
+            JOIN Staff AS CheckInStaff ON GuestStay.CheckedInBy = CheckInStaff.StaffID
+            LEFT JOIN Staff AS CheckOutStaff ON GuestStay.CheckedOutBy = CheckOutStaff.StaffID
+            WHERE CAST(GuestStay.StayID AS CHAR) LIKE %s
+               OR Guest.FirstName LIKE %s
+               OR Guest.LastName LIKE %s
+            ORDER BY GuestStay.StayID
+        """, (f"%{search}%", f"%{search}%", f"%{search}%"))
+        stays = cursor.fetchall()
+
+        cursor.execute("""
+            SELECT
+                Reservation.ReservationID,
+                CONCAT(Guest.FirstName, ' ', Guest.LastName) AS GuestName,
+                Room.RoomNumber,
+                Reservation.CheckInDate,
+                Reservation.CheckOutDate
+            FROM Reservation
+            JOIN Guest ON Reservation.GuestID = Guest.GuestID
+            JOIN Room ON Reservation.RoomID = Room.RoomID
+            WHERE Reservation.ReservationStatus = 'Confirmed'
+              AND Reservation.CheckInDate <= CURDATE()
+              AND Reservation.CheckOutDate >= CURDATE()
+              AND NOT EXISTS (
+                  SELECT 1 FROM GuestStay
+                  WHERE GuestStay.ReservationID = Reservation.ReservationID
+              )
+            ORDER BY Reservation.CheckInDate
+        """)
+        checkin_reservations = cursor.fetchall()
+
+        cursor.execute("""
+            SELECT
+                GuestStay.StayID,
+                CONCAT(Guest.FirstName, ' ', Guest.LastName) AS GuestName,
+                Reservation.ReservationID
+            FROM GuestStay
+            JOIN Reservation ON GuestStay.ReservationID = Reservation.ReservationID
+            JOIN Guest ON Reservation.GuestID = Guest.GuestID
+            WHERE GuestStay.ActualCheckOut IS NULL
+            ORDER BY GuestStay.ActualCheckIn
+        """)
+        checkout_stays = cursor.fetchall()
+
+        cursor.execute("""
+            SELECT StaffID, FirstName, LastName, JobTitle
+            FROM Staff
+            WHERE EmploymentStatus = 'Active'
+            ORDER BY FirstName, LastName
+        """)
+        active_staff = cursor.fetchall()
+
+        return render_template(
+            "guest_stays.html",
+            stays=stays,
+            search=search,
+            checkin_reservations=checkin_reservations,
+            checkout_stays=checkout_stays,
+            active_staff=active_staff
+        )
+
+    except mysql.connector.Error:
+        if connection:
+            connection.rollback()
+        flash("A database error occurred while processing guest stays. Please try again.", "error")
+        return redirect(url_for("guest_stays"))
+
+    finally:
+        if cursor:
+            cursor.close()
+        if connection:
+            connection.close()
 
 
 @app.route("/invoices")
