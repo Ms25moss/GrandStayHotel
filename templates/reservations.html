@@ -338,6 +338,9 @@ alt="Luxury hotel lounge with deep blue velvet seating and warm gold lighting">
 <td>{{ reservation.NumberOfGuests }}</td>
 <td><span class="status">{{ reservation.ReservationStatus }}</span></td>
 <td>
+{% if reservation.ReservationStatus != 'Cancelled' and not reservation.HasGuestStay %}
+<a href="{{ url_for('edit_reservation', reservation_id=reservation.ReservationID) }}" class="gold-btn" style="display:inline-block;padding:7px 10px;margin-bottom:5px;">Edit</a>
+{% endif %}
 {% if reservation.ReservationStatus == 'Pending' %}
 <form action="/confirm-reservation/{{ reservation.ReservationID }}" method="POST"
 onsubmit="return confirm('Confirm this reservation?');">
