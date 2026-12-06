@@ -320,6 +320,8 @@ value="{{ search or '' }}">
 <th>Reservation ID</th>
 <th>Actual Arrival</th>
 <th>Actual Departure</th>
+<th>Checked In By</th>
+<th>Checked Out By</th>
 <th>Stay Status</th>
 </tr>
 </thead>
@@ -332,6 +334,8 @@ value="{{ search or '' }}">
 <td>{{ stay.ReservationID }}</td>
 <td>{{ stay.ActualArrival }}</td>
 <td>{{ stay.ActualDeparture or 'Not departed' }}</td>
+<td>{{ stay.CheckedInByName }}</td>
+<td>{{ stay.CheckedOutByName or '—' }}</td>
 <td>
 {% if stay.ActualDeparture %}
 <span class="status">Completed</span>
