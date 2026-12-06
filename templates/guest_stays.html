@@ -104,6 +104,22 @@ font-size:11px;font-weight:600;background:#f7f0df;color:#92702e
 }
 .empty-message{text-align:center;color:#777;padding:25px}
 
+.operation-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-bottom:35px}
+.operation-card{background:white;border-radius:12px;padding:24px;box-shadow:0 4px 15px rgba(0,0,0,.05);border-top:4px solid #c5a45e}
+.operation-card h3{font-size:19px;margin-bottom:8px;color:#10243b}
+.operation-card p{font-size:13px;color:#777;line-height:1.5;margin-bottom:17px}
+.operation-form{display:grid;gap:13px}
+.operation-form label{font-size:13px;font-weight:600;color:#34445a}
+.operation-form select{width:100%;padding:11px;border:1px solid #ddd;border-radius:6px;background:white;color:#10243b}
+.operation-form button{background:#c5a45e;color:#091827;border:0;padding:12px 18px;border-radius:6px;font-weight:700;cursor:pointer}
+.operation-form button:hover{background:#ad8c4b}
+.operation-form button:disabled{opacity:.5;cursor:not-allowed}
+.flash-message{padding:12px 15px;margin-bottom:18px;border-radius:7px;font-size:14px}
+.flash-success{background:#e6f4ea;color:#236b3b}
+.flash-error{background:#fde8e8;color:#a12626}
+@media(max-width:900px){.operation-grid{grid-template-columns:1fr}}
+
+
 @media(max-width:1050px){
 .stay-gallery{grid-template-columns:repeat(2,1fr)}
 .stats{grid-template-columns:repeat(2,1fr)}
@@ -211,6 +227,72 @@ alt="Guests enjoying a hotel swimming pool">
 
 </section>
 
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% if messages %}
+{% for category, message in messages %}
+<div class="flash-message {% if category == 'success' %}flash-success{% else %}flash-error{% endif %}">{{ message }}</div>
+{% endfor %}
+{% endif %}
+{% endwith %}
+
+<!-- STAFF-OPERATED CHECK-IN AND CHECK-OUT -->
+<section class="operation-grid">
+    <div class="operation-card">
+        <h3>Guest Check-In</h3>
+        <p>Select a confirmed reservation and the active staff member handling the guest's arrival.</p>
+        <form action="/guest-stays" method="POST" class="operation-form">
+            <input type="hidden" name="action" value="check_in">
+            <label for="reservation_id">Confirmed Reservation</label>
+            <select name="reservation_id" id="reservation_id" required>
+                <option value="">Choose a reservation</option>
+                {% for reservation in checkin_reservations %}
+                <option value="{{ reservation.ReservationID }}">
+                    #{{ reservation.ReservationID }} — {{ reservation.GuestName }} · Room {{ reservation.RoomNumber }}
+                    ({{ reservation.CheckInDate }} to {{ reservation.CheckOutDate }})
+                </option>
+                {% endfor %}
+            </select>
+            <label for="checkin_staff_id">Staff Member</label>
+            <select name="staff_id" id="checkin_staff_id" required>
+                <option value="">Select reception staff</option>
+                {% for member in active_staff %}
+                <option value="{{ member.StaffID }}">{{ member.FirstName }} {{ member.LastName }} — {{ member.JobTitle }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit" {% if not checkin_reservations or not active_staff %}disabled{% endif %}>Record Check-In</button>
+        </form>
+        {% if not checkin_reservations %}
+        <p style="margin:12px 0 0">No confirmed reservations are currently eligible for check-in.</p>
+        {% endif %}
+    </div>
+
+    <div class="operation-card">
+        <h3>Guest Check-Out</h3>
+        <p>Select a guest who is currently staying and the active staff member processing the departure.</p>
+        <form action="/guest-stays" method="POST" class="operation-form">
+            <input type="hidden" name="action" value="check_out">
+            <label for="stay_id">Current Guest Stay</label>
+            <select name="stay_id" id="stay_id" required>
+                <option value="">Choose an active stay</option>
+                {% for stay in checkout_stays %}
+                <option value="{{ stay.StayID }}">Stay #{{ stay.StayID }} — {{ stay.GuestName }} (Reservation #{{ stay.ReservationID }})</option>
+                {% endfor %}
+            </select>
+            <label for="checkout_staff_id">Staff Member</label>
+            <select name="staff_id" id="checkout_staff_id" required>
+                <option value="">Select reception staff</option>
+                {% for member in active_staff %}
+                <option value="{{ member.StaffID }}">{{ member.FirstName }} {{ member.LastName }} — {{ member.JobTitle }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit" {% if not checkout_stays or not active_staff %}disabled{% endif %}>Record Check-Out</button>
+        </form>
+        {% if not checkout_stays %}
+        <p style="margin:12px 0 0">There are no guests awaiting check-out.</p>
+        {% endif %}
+    </div>
+</section>
+
 <!-- GUEST STAY RECORDS -->
 <section class="directory">
 
@@ -260,7 +342,7 @@ value="{{ search or '' }}">
 </tr>
 {% else %}
 <tr>
-<td colspan="6" class="empty-message">No guest stay records found.</td>
+<td colspan="8" class="empty-message">No guest stay records found.</td>
 </tr>
 {% endfor %}
 </tbody>
