@@ -436,22 +436,22 @@
 
             <div class="stat-card">
                 <p>Total Maintenance Tasks</p>
-                <h2>{{ maintenance|length }}</h2>
+                <h2>{{ maintenance_records|length }}</h2>
             </div>
 
             <div class="stat-card">
                 <p>Completed Tasks</p>
-                <h2>{{ maintenance|selectattr('MaintenanceStatus', 'equalto', 'Completed')|list|length }}</h2>
+                <h2>{{ maintenance_records|selectattr('MaintenanceStatus', 'equalto', 'Completed')|list|length }}</h2>
             </div>
 
             <div class="stat-card">
-                <p>Pending Tasks</p>
-                <h2>{{ maintenance|selectattr('MaintenanceStatus', 'equalto', 'Pending')|list|length }}</h2>
+                <p>Reported Tasks</p>
+                <h2>{{ maintenance_records|selectattr('MaintenanceStatus', 'equalto', 'Reported')|list|length }}</h2>
             </div>
 
             <div class="stat-card">
                 <p>In Progress</p>
-                <h2>{{ maintenance|selectattr('MaintenanceStatus', 'equalto', 'In Progress')|list|length }}</h2>
+                <h2>{{ maintenance_records|selectattr('MaintenanceStatus', 'equalto', 'In Progress')|list|length }}</h2>
             </div>
 
         </section>
@@ -479,20 +479,20 @@
                             <th>Task ID</th>
                             <th>Room ID</th>
                             <th>Staff ID</th>
-                            <th>Maintenance Date</th>
+                            <th>Reported Date</th>
                             <th>Description</th>
                             <th>Status</th>
                         </tr>
                     </thead>
 
                     <tbody>
-                        {% for task in maintenance %}
+                        {% for task in maintenance_records %}
                         <tr>
                             <td>{{ task.MaintenanceID }}</td>
                             <td>{{ task.RoomID }}</td>
                             <td>{{ task.StaffID }}</td>
-                            <td>{{ task.MaintenanceDate }}</td>
-                            <td>{{ task.Description }}</td>
+                            <td>{{ task.ReportedDate }}</td>
+                            <td>{{ task.IssueDescription }}</td>
                             <td>
                                 <span class="status">
                                     {{ task.MaintenanceStatus }}
