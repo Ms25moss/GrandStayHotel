@@ -403,7 +403,17 @@ def invoices():
     connection = get_db_connection()
     cursor = connection.cursor(dictionary=True)
 
-    cursor.execute("SELECT * FROM Invoice")
+    cursor.execute("""
+        SELECT
+            Invoice.*,
+            CONCAT(Guest.FirstName, ' ', Guest.LastName) AS GuestName,
+            Reservation.ReservationID
+        FROM Invoice
+        JOIN GuestStay ON Invoice.StayID = GuestStay.StayID
+        JOIN Reservation ON GuestStay.ReservationID = Reservation.ReservationID
+        JOIN Guest ON Reservation.GuestID = Guest.GuestID
+        ORDER BY Invoice.InvoiceID
+    """)
     invoices = cursor.fetchall()
 
     cursor.close()
