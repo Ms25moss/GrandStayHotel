@@ -338,6 +338,12 @@ alt="Person completing an online booking using a laptop">
 <td>{{ reservation.NumberOfGuests }}</td>
 <td><span class="status">{{ reservation.ReservationStatus }}</span></td>
 <td>
+{% if reservation.ReservationStatus == 'Pending' %}
+<form action="/confirm-reservation/{{ reservation.ReservationID }}" method="POST"
+onsubmit="return confirm('Confirm this reservation?');">
+<button type="submit" class="gold-btn">Confirm</button>
+</form>
+{% endif %}
 {% if reservation.ReservationStatus != 'Cancelled' %}
 <form action="/cancel-reservation/{{ reservation.ReservationID }}" method="POST"
 onsubmit="return confirm('Are you sure you want to cancel this reservation?');">
