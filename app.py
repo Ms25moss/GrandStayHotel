@@ -442,7 +442,8 @@ def reservations():
                 EXISTS (
                     SELECT 1 FROM GuestStay
                     WHERE GuestStay.ReservationID = Reservation.ReservationID
-                ) AS HasGuestStay
+                ) AS HasGuestStay,
+                (Reservation.CheckInDate >= CURDATE()) AS IsCurrentOrUpcoming
             FROM Reservation
             JOIN Guest ON Reservation.GuestID = Guest.GuestID
             WHERE CAST(Reservation.ReservationID AS CHAR) LIKE %s
