@@ -438,7 +438,11 @@ def reservations():
         cursor.execute("""
             SELECT
                 Reservation.*,
-                CONCAT(Guest.FirstName, ' ', Guest.LastName) AS GuestName
+                CONCAT(Guest.FirstName, ' ', Guest.LastName) AS GuestName,
+                EXISTS (
+                    SELECT 1 FROM GuestStay
+                    WHERE GuestStay.ReservationID = Reservation.ReservationID
+                ) AS HasGuestStay
             FROM Reservation
             JOIN Guest ON Reservation.GuestID = Guest.GuestID
             WHERE CAST(Reservation.ReservationID AS CHAR) LIKE %s
@@ -479,6 +483,141 @@ def reservations():
         flash("Unable to load reservation records. Please try again.", "error")
         return redirect(url_for("dashboard"))
 
+    finally:
+        if cursor:
+            cursor.close()
+        if connection:
+            connection.close()
+
+
+
+@app.route("/edit-reservation/<int:reservation_id>", methods=["GET", "POST"])
+def edit_reservation(reservation_id):
+    connection = None
+    cursor = None
+    try:
+        connection = get_db_connection()
+        connection.start_transaction()
+        cursor = connection.cursor(dictionary=True)
+        cursor.execute("""
+            SELECT ReservationID, ReservationStatus
+            FROM Reservation WHERE ReservationID = %s FOR UPDATE
+        """, (reservation_id,))
+        current = cursor.fetchone()
+        if not current:
+            connection.rollback()
+            flash("Reservation record not found.", "error")
+            return redirect(url_for("reservations"))
+        if current["ReservationStatus"] == "Cancelled":
+            connection.rollback()
+            flash("Cancelled reservations cannot be edited.", "error")
+            return redirect(url_for("reservations"))
+        cursor.execute("SELECT StayID FROM GuestStay WHERE ReservationID = %s LIMIT 1", (reservation_id,))
+        if cursor.fetchone():
+            connection.rollback()
+            flash("This reservation cannot be edited because a guest stay record already exists.", "error")
+            return redirect(url_for("reservations"))
+
+        if request.method == "POST":
+            guest_id = request.form.get("guest_id", "").strip()
+            room_id = request.form.get("room_id", "").strip()
+            check_in = request.form.get("check_in_date", "").strip()
+            check_out = request.form.get("check_out_date", "").strip()
+            number_of_guests = request.form.get("number_of_guests", "").strip()
+            special_requests = request.form.get("special_requests", "").strip()
+            if not all([guest_id, room_id, check_in, check_out, number_of_guests]):
+                connection.rollback()
+                flash("Please complete all required reservation fields.", "error")
+                return redirect(url_for("edit_reservation", reservation_id=reservation_id))
+            try:
+                guest_id = int(guest_id)
+                room_id = int(room_id)
+                number_of_guests = int(number_of_guests)
+                check_in_date = date.fromisoformat(check_in)
+                check_out_date = date.fromisoformat(check_out)
+                if guest_id <= 0 or room_id <= 0 or number_of_guests <= 0:
+                    raise ValueError
+            except ValueError:
+                connection.rollback()
+                flash("Please provide valid guest, room, dates and guest numbers.", "error")
+                return redirect(url_for("edit_reservation", reservation_id=reservation_id))
+            if check_out_date <= check_in_date:
+                connection.rollback()
+                flash("Check-out date must be after check-in date.", "error")
+                return redirect(url_for("edit_reservation", reservation_id=reservation_id))
+            if check_in_date < date.today():
+                connection.rollback()
+                flash("Check-in date cannot be in the past.", "error")
+                return redirect(url_for("edit_reservation", reservation_id=reservation_id))
+
+            cursor.execute("SELECT GuestID FROM Guest WHERE GuestID = %s", (guest_id,))
+            guest = cursor.fetchone()
+            cursor.execute("""
+                SELECT RoomID, Capacity, RoomStatus FROM Room
+                WHERE RoomID = %s FOR UPDATE
+            """, (room_id,))
+            room = cursor.fetchone()
+            if not guest:
+                connection.rollback()
+                flash("The selected guest does not exist.", "error")
+                return redirect(url_for("edit_reservation", reservation_id=reservation_id))
+            if not room:
+                connection.rollback()
+                flash("The selected room does not exist.", "error")
+                return redirect(url_for("edit_reservation", reservation_id=reservation_id))
+            if room["RoomStatus"] != "Available":
+                connection.rollback()
+                flash("The selected room is not available.", "error")
+                return redirect(url_for("edit_reservation", reservation_id=reservation_id))
+            if number_of_guests > room["Capacity"]:
+                connection.rollback()
+                flash("Number of guests exceeds room capacity.", "error")
+                return redirect(url_for("edit_reservation", reservation_id=reservation_id))
+            cursor.execute("""
+                SELECT ReservationID FROM Reservation
+                WHERE RoomID = %s
+                  AND ReservationID <> %s
+                  AND COALESCE(ReservationStatus, '') <> 'Cancelled'
+                  AND CheckInDate < %s AND CheckOutDate > %s
+                LIMIT 1
+            """, (room_id, reservation_id, check_out, check_in))
+            if cursor.fetchone():
+                connection.rollback()
+                flash("This room already has another reservation for those dates.", "error")
+                return redirect(url_for("edit_reservation", reservation_id=reservation_id))
+            cursor.execute("""
+                UPDATE Reservation
+                SET GuestID = %s, RoomID = %s, CheckInDate = %s,
+                    CheckOutDate = %s, NumberOfGuests = %s, SpecialRequests = %s
+                WHERE ReservationID = %s
+            """, (guest_id, room_id, check_in, check_out, number_of_guests, special_requests or None, reservation_id))
+            connection.commit()
+            flash("Reservation details updated successfully.", "success")
+            return redirect(url_for("reservations"))
+
+        cursor.execute("SELECT * FROM Reservation WHERE ReservationID = %s", (reservation_id,))
+        reservation = cursor.fetchone()
+        cursor.execute("SELECT GuestID, FirstName, LastName FROM Guest ORDER BY FirstName, LastName")
+        guests_list = cursor.fetchall()
+        cursor.execute("""
+            SELECT RoomID, RoomNumber, RoomType, RoomStatus, Capacity
+            FROM Room WHERE RoomStatus = 'Available' OR RoomID = %s
+            ORDER BY RoomNumber
+        """, (reservation["RoomID"],))
+        rooms_list = cursor.fetchall()
+        connection.commit()
+        return render_template("edit_reservation.html", reservation=reservation,
+                               guests_list=guests_list, rooms_list=rooms_list)
+    except mysql.connector.Error:
+        if connection:
+            connection.rollback()
+        flash("A database error occurred while editing the reservation.", "error")
+        return redirect(url_for("reservations"))
+    except Exception:
+        if connection:
+            connection.rollback()
+        flash("Unable to load or update this reservation. Please try again.", "error")
+        return redirect(url_for("reservations"))
     finally:
         if cursor:
             cursor.close()
