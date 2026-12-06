@@ -449,14 +449,34 @@ def payments():
     connection = get_db_connection()
     cursor = connection.cursor(dictionary=True)
 
-    cursor.execute("SELECT * FROM Payment")
+    search = request.args.get("search", "").strip()
+
+    cursor.execute("""
+        SELECT
+            Payment.*,
+            CONCAT(Guest.FirstName, ' ', Guest.LastName) AS GuestName
+        FROM Payment
+        JOIN Invoice ON Payment.InvoiceID = Invoice.InvoiceID
+        JOIN GuestStay ON Invoice.StayID = GuestStay.StayID
+        JOIN Reservation ON GuestStay.ReservationID = Reservation.ReservationID
+        JOIN Guest ON Reservation.GuestID = Guest.GuestID
+        WHERE CAST(Payment.PaymentID AS CHAR) LIKE %s
+           OR CAST(Payment.InvoiceID AS CHAR) LIKE %s
+           OR Guest.FirstName LIKE %s
+           OR Guest.LastName LIKE %s
+        ORDER BY Payment.PaymentID
+    """, (
+        f"%{search}%",
+        f"%{search}%",
+        f"%{search}%",
+        f"%{search}%"
+    ))
     payments = cursor.fetchall()
 
     cursor.close()
     connection.close()
 
-    return render_template("payments.html", payments=payments)
-
+    return render_template("payments.html", payments=payments, search=search)
 
 
 @app.route("/housekeeping")
