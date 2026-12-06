@@ -389,13 +389,34 @@ def guest_stays():
     connection = get_db_connection()
     cursor = connection.cursor(dictionary=True)
 
-    cursor.execute("SELECT * FROM GuestStay")
-    guest_stays = cursor.fetchall()
+    search = request.args.get("search", "").strip()
+
+    cursor.execute("""
+        SELECT
+            GuestStay.StayID AS GuestStayID,
+            CONCAT(Guest.FirstName, ' ', Guest.LastName) AS GuestName,
+            Reservation.ReservationID,
+            GuestStay.ActualCheckIn AS ActualArrival,
+            GuestStay.ActualCheckOut AS ActualDeparture,
+            GuestStay.StayStatus
+        FROM GuestStay
+        JOIN Reservation ON GuestStay.ReservationID = Reservation.ReservationID
+        JOIN Guest ON Reservation.GuestID = Guest.GuestID
+        WHERE CAST(GuestStay.StayID AS CHAR) LIKE %s
+           OR Guest.FirstName LIKE %s
+           OR Guest.LastName LIKE %s
+        ORDER BY GuestStay.StayID
+    """, (
+        f"%{search}%",
+        f"%{search}%",
+        f"%{search}%"
+    ))
+    stays = cursor.fetchall()
 
     cursor.close()
     connection.close()
 
-    return render_template("guest_stays.html", guest_stays=guest_stays) 
+    return render_template("guest_stays.html", stays=stays, search=search)
 
 
 @app.route("/invoices")
