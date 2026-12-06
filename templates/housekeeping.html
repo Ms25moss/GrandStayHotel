@@ -435,27 +435,27 @@
 
         <div class="stat-card">
             <p>TOTAL TASKS</p>
-            <h2>{{ tasks|length }}</h2>
+            <h2>{{ housekeeping_records|length }}</h2>
         </div>
 
         <div class="stat-card">
             <p>COMPLETED TASKS</p>
             <h2>
-                {{ tasks|selectattr('TaskStatus', 'equalto', 'Completed')|list|length }}
+                {{ housekeeping_records|selectattr('CleaningStatus', 'equalto', 'Completed')|list|length }}
             </h2>
         </div>
 
         <div class="stat-card">
             <p>PENDING TASKS</p>
             <h2>
-                {{ tasks|selectattr('TaskStatus', 'equalto', 'Pending')|list|length }}
+                {{ housekeeping_records|selectattr('CleaningStatus', 'equalto', 'Pending')|list|length }}
             </h2>
         </div>
 
         <div class="stat-card">
             <p>IN PROGRESS</p>
             <h2>
-                {{ tasks|selectattr('TaskStatus', 'equalto', 'In Progress')|list|length }}
+                {{ housekeeping_records|selectattr('CleaningStatus', 'equalto', 'In Progress')|list|length }}
             </h2>
         </div>
 
@@ -483,22 +483,22 @@
                         <th>Task ID</th>
                         <th>Room ID</th>
                         <th>Staff ID</th>
-                        <th>Task Date</th>
-                        <th>Task Description</th>
-                        <th>Task Status</th>
+                        <th>Cleaning Date</th>
+                        <th>Cleaning Notes</th>
+                        <th>Cleaning Status</th>
                     </tr>
                 </thead>
 
                 <tbody>
-                    {% for task in tasks %}
+                    {% for task in housekeeping_records %}
                     <tr>
-                        <td>#{{ task.TaskID }}</td>
+                        <td>#{{ task.HousekeepingID }}</td>
                         <td>{{ task.RoomID }}</td>
                         <td>{{ task.StaffID }}</td>
-                        <td>{{ task.TaskDate }}</td>
-                        <td>{{ task.TaskDescription }}</td>
+                        <td>{{ task.CleaningDate }}</td>
+                        <td>{{ task.Notes }}</td>
                         <td>
-                            <span class="status">{{ task.TaskStatus }}</span>
+                            <span class="status">{{ task.CleaningStatus }}</span>
                         </td>
                     </tr>
                     {% else %}
